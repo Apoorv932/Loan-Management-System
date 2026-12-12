@@ -1,4 +1,3 @@
-import type { Request, Response } from "express";
 import { Loan } from "../models/Loan.js";
 import { LoanApplication } from "../models/LoanApplication.js";
 import { Payment } from "../models/Payment.js";
@@ -11,7 +10,7 @@ import { asyncHandler } from "../utils/asynchandlers.js";
 const userSelect = "fullName email role createdAt";
 const applicationSelect = "fullName pan monthlySalary employmentMode breStatus salarySlipUrl createdAt";
 
-export const getDashboardSummaryController = asyncHandler(async (_req: Request, res: Response) => {
+export const getDashboardSummaryController = asyncHandler(async (_req, res) => {
   const [salesLeads, appliedLoans, sanctionedLoans, disbursedLoans, closedLoans] = await Promise.all([
     User.countDocuments({ role: "BORROWER" }),
     Loan.countDocuments({ status: "APPLIED" }),
@@ -23,7 +22,7 @@ export const getDashboardSummaryController = asyncHandler(async (_req: Request, 
   return res.json({ summary: { salesLeads, appliedLoans, sanctionedLoans, disbursedLoans, closedLoans } });
 });
 
-export const getSalesLeadsController = asyncHandler(async (_req: Request, res: Response) => {
+export const getSalesLeadsController = asyncHandler(async (_req, res) => {
   const borrowers = await User.find({ role: "BORROWER" })
     .select(userSelect)
     .sort({ createdAt: -1 })
@@ -49,12 +48,12 @@ export const getSalesLeadsController = asyncHandler(async (_req: Request, res: R
   return res.json({ leads });
 });
 
-export const getSanctionLoansController = asyncHandler(async (_req: Request, res: Response) => {
+export const getSanctionLoansController = asyncHandler(async (_req, res) => {
   const loans = await findLoansByStatus("APPLIED");
   return res.json({ loans });
 });
 
-export const approveLoanController = asyncHandler(async (req: Request, res: Response) => {
+export const approveLoanController = asyncHandler(async (req, res) => {
   const userId = requireUserId(req);
   const input = sanctionDecisionSchema.parse(req.body);
   const loan = await Loan.findById(req.params.loanId);
@@ -65,13 +64,13 @@ export const approveLoanController = asyncHandler(async (req: Request, res: Resp
   loan.status = "SANCTIONED";
   loan.sanctionReason = input.reason;
   loan.rejectionReason = undefined;
-  loan.sanctionedBy = userId as never;
+  loan.sanctionedBy = userId;
   await loan.save();
 
   return res.json({ message: "Loan sanctioned successfully.", loan: await findLoanById(String(loan._id)) });
 });
 
-export const rejectLoanController = asyncHandler(async (req: Request, res: Response) => {
+export const rejectLoanController = asyncHandler(async (req, res) => {
   const input = sanctionDecisionSchema.parse(req.body);
   const loan = await Loan.findById(req.params.loanId);
 
@@ -85,12 +84,12 @@ export const rejectLoanController = asyncHandler(async (req: Request, res: Respo
   return res.json({ message: "Loan rejected.", loan: await findLoanById(String(loan._id)) });
 });
 
-export const getDisbursementLoansController = asyncHandler(async (_req: Request, res: Response) => {
+export const getDisbursementLoansController = asyncHandler(async (_req, res) => {
   const loans = await findLoansByStatus("SANCTIONED");
   return res.json({ loans });
 });
 
-export const disburseLoanController = asyncHandler(async (req: Request, res: Response) => {
+export const disburseLoanController = asyncHandler(async (req, res) => {
   const userId = requireUserId(req);
   const loan = await Loan.findById(req.params.loanId);
 
@@ -98,18 +97,18 @@ export const disburseLoanController = asyncHandler(async (req: Request, res: Res
   if (loan.status !== "SANCTIONED") throw new HttpError(409, "Only sanctioned loans can be disbursed.");
 
   loan.status = "DISBURSED";
-  loan.disbursedBy = userId as never;
+  loan.disbursedBy = userId;
   await loan.save();
 
   return res.json({ message: "Loan marked as disbursed.", loan: await findLoanById(String(loan._id)) });
 });
 
-export const getCollectionLoansController = asyncHandler(async (_req: Request, res: Response) => {
+export const getCollectionLoansController = asyncHandler(async (_req, res) => {
   const loans = await findLoansByStatus("DISBURSED");
   return res.json({ loans });
 });
 
-export const recordPaymentController = asyncHandler(async (req: Request, res: Response) => {
+export const recordPaymentController = asyncHandler(async (req, res) => {
   const userId = requireUserId(req);
   const input = paymentSchema.parse(req.body);
 
@@ -129,7 +128,7 @@ export const recordPaymentController = asyncHandler(async (req: Request, res: Re
   });
 });
 
-export const getLoanPaymentsController = asyncHandler(async (req: Request, res: Response) => {
+export const getLoanPaymentsController = asyncHandler(async (req, res) => {
   const payments = await Payment.find({ loanId: getParam(req, "loanId") })
     .populate("recordedBy", "fullName email role")
     .sort({ paymentDate: -1, createdAt: -1 });
@@ -137,25 +136,25 @@ export const getLoanPaymentsController = asyncHandler(async (req: Request, res: 
   return res.json({ payments });
 });
 
-function findLoansByStatus(status: "APPLIED" | "SANCTIONED" | "DISBURSED") {
+function findLoansByStatus(status) {
   return Loan.find({ status })
     .populate("userId", userSelect)
     .populate("applicationId", applicationSelect)
     .sort({ createdAt: -1 });
 }
 
-function findLoanById(loanId: string) {
+function findLoanById(loanId) {
   return Loan.findById(loanId)
     .populate("userId", userSelect)
     .populate("applicationId", applicationSelect);
 }
 
-function requireUserId(req: Request) {
+function requireUserId(req) {
   if (!req.user?.id) throw new HttpError(401, "Authentication required.");
   return req.user.id;
 }
 
-function getParam(req: Request, name: string) {
+function getParam(req, name) {
   const value = req.params[name];
   if (typeof value !== "string") throw new HttpError(400, `Invalid route parameter: ${name}`);
   return value;

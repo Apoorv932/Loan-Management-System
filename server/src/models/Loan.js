@@ -1,4 +1,4 @@
-import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const loanSchema = new Schema(
   {
@@ -26,7 +26,5 @@ const loanSchema = new Schema(
   { timestamps: true }
 );
 
-export type LoanDocument = InferSchemaType<typeof loanSchema>;
-
-export const Loan: Model<LoanDocument> =
-  mongoose.models.Loan || mongoose.model<LoanDocument>("Loan", loanSchema);
+export const Loan =
+  mongoose.models.Loan || mongoose.model("Loan", loanSchema);

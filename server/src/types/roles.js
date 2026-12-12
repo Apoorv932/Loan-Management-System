@@ -5,6 +5,4 @@ export const ROLES = [
   "DISBURSEMENT",
   "COLLECTION",
   "BORROWER"
-] as const;
-
-export type Role = (typeof ROLES)[number];
+];

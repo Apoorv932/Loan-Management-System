@@ -2,11 +2,10 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDb } from "../config/db.js";
 import { User } from "../models/User.js";
-import type { Role } from "../types/roles.js";
 
 const PASSWORD = "Password@123";
 
-const seedUsers: Array<{ fullName: string; email: string; role: Role }> = [
+const seedUsers = [
   { fullName: "Admin User", email: "admin@lms.local", role: "ADMIN" },
   { fullName: "Sales Executive", email: "sales@lms.local", role: "SALES" },
   { fullName: "Sanction Executive", email: "sanction@lms.local", role: "SANCTION" },

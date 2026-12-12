@@ -5,7 +5,7 @@ import { signAuthToken } from "../utils/jwt.js";
 
 const SALT_ROUNDS = 12;
 
-export async function signup(input: { fullName: string; email: string; password: string }) {
+export async function signup(input) {
   const existingUser = await User.findOne({ email: input.email.toLowerCase() });
   if (existingUser) {
     throw new HttpError(409, "An account with this email already exists.");
@@ -22,7 +22,7 @@ export async function signup(input: { fullName: string; email: string; password:
   return createAuthResponse(user);
 }
 
-export async function login(input: { email: string; password: string }) {
+export async function login(input) {
   const user = await User.findOne({ email: input.email.toLowerCase() });
   if (!user) {
     throw new HttpError(401, "Invalid email or password.");
@@ -36,12 +36,7 @@ export async function login(input: { email: string; password: string }) {
   return createAuthResponse(user);
 }
 
-function createAuthResponse(user: {
-  _id: unknown;
-  fullName: string;
-  email: string;
-  role: "ADMIN" | "SALES" | "SANCTION" | "DISBURSEMENT" | "COLLECTION" | "BORROWER";
-}) {
+function createAuthResponse(user) {
   const id = String(user._id);
   const token = signAuthToken({ sub: id, role: user.role, email: user.email });
 

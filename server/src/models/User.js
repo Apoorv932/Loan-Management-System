@@ -1,4 +1,4 @@
-import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import { ROLES } from "../types/roles.js";
 
 const userSchema = new Schema(
@@ -11,7 +11,5 @@ const userSchema = new Schema(
   { timestamps: true }
 );
 
-export type UserDocument = InferSchemaType<typeof userSchema>;
-
-export const User: Model<UserDocument> =
-  mongoose.models.User || mongoose.model<UserDocument>("User", userSchema);
+export const User =
+  mongoose.models.User || mongoose.model("User", userSchema);

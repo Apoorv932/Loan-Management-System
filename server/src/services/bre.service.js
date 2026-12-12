@@ -1,15 +1,6 @@
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
-export type EmploymentMode = "SALARIED" | "SELF_EMPLOYED" | "UNEMPLOYED";
-
-export type BreInput = {
-  pan: string;
-  dateOfBirth: Date;
-  monthlySalary: number;
-  employmentMode: EmploymentMode;
-};
-
-export function calculateAge(dateOfBirth: Date, asOf = new Date()) {
+export function calculateAge(dateOfBirth, asOf = new Date()) {
   let age = asOf.getFullYear() - dateOfBirth.getFullYear();
   const monthDifference = asOf.getMonth() - dateOfBirth.getMonth();
 
@@ -23,8 +14,8 @@ export function calculateAge(dateOfBirth: Date, asOf = new Date()) {
   return age;
 }
 
-export function runBre(input: BreInput) {
-  const reasons: string[] = [];
+export function runBre(input) {
+  const reasons = [];
   const age = calculateAge(input.dateOfBirth);
 
   if (age < 23 || age > 50) {

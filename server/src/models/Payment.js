@@ -1,4 +1,4 @@
-import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const paymentSchema = new Schema(
   {
@@ -12,7 +12,5 @@ const paymentSchema = new Schema(
   { timestamps: true }
 );
 
-export type PaymentDocument = InferSchemaType<typeof paymentSchema>;
-
-export const Payment: Model<PaymentDocument> =
-  mongoose.models.Payment || mongoose.model<PaymentDocument>("Payment", paymentSchema);
+export const Payment =
+  mongoose.models.Payment || mongoose.model("Payment", paymentSchema);

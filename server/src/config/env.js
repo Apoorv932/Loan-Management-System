@@ -15,4 +15,3 @@ export const env = {
   // Public URL for uploaded files
   SERVER_URL: process.env.SERVER_URL ?? `http://localhost:${process.env.PORT ?? 5000}`,
 };
-

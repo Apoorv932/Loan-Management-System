@@ -1,9 +1,7 @@
-import type { NextFunction, Request, Response } from "express";
-import type { Role } from "../types/roles.js";
 import { HttpError } from "../utils/httpError.js";
 
-export function allowRoles(...roles: Role[]) {
-  return (req: Request, _res: Response, next: NextFunction) => {
+export function allowRoles(...roles) {
+  return (req, _res, next) => {
     if (!req.user) {
       return next(new HttpError(401, "Authentication required."));
     }

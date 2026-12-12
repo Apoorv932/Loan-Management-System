@@ -1,6 +1,6 @@
 const INTEREST_RATE = 12;
 
-export function calculateLoan(principalAmount: number, tenureDays: number) {
+export function calculateLoan(principalAmount, tenureDays) {
   const interestAmount = Number(
     ((principalAmount * INTEREST_RATE * tenureDays) / (365 * 100)).toFixed(2)
   );

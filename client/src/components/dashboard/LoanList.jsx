@@ -6,7 +6,15 @@ const fmt = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 2,
 });
 
-const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace('/api', '');
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+
+function resolveSalarySlipUrl(salarySlipUrl) {
+  if (/^https?:\/\//i.test(salarySlipUrl)) {
+    return salarySlipUrl;
+  }
+  const normalizedPath = salarySlipUrl.startsWith('/') ? salarySlipUrl : `/${salarySlipUrl}`;
+  return `${BASE_URL}${normalizedPath}`;
+}
 
 /**
  * Reusable table of loans with optional action buttons per row.
@@ -53,7 +61,7 @@ export function LoanList({ loans, emptyText, renderActions }) {
                 {loan.applicationId?.salarySlipUrl ? (
                   <a
                     className="text-teal-700 underline text-xs"
-                    href={`${BASE_URL}${loan.applicationId.salarySlipUrl}`}
+                    href={resolveSalarySlipUrl(loan.applicationId.salarySlipUrl)}
                     rel="noreferrer"
                     target="_blank"
                   >

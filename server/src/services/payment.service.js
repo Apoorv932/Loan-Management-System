@@ -2,13 +2,7 @@ import { Loan } from "../models/Loan.js";
 import { Payment } from "../models/Payment.js";
 import { HttpError } from "../utils/httpError.js";
 
-export async function recordPayment(input: {
-  loanId: string;
-  utrNumber: string;
-  amount: number;
-  paymentDate: Date;
-  recordedBy: string;
-}) {
+export async function recordPayment(input) {
   const loan = await Loan.findById(input.loanId);
   if (!loan) {
     throw new HttpError(404, "Loan not found.");

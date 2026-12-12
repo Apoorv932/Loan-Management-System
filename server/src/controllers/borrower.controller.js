@@ -1,4 +1,3 @@
-import type { Request, Response } from "express";
 import { Loan } from "../models/Loan.js";
 import { LoanApplication } from "../models/LoanApplication.js";
 import { calculateLoan } from "../services/loanCalculator.service.js";
@@ -8,14 +7,14 @@ import { loanConfigSchema, personalDetailsSchema } from "../validators/borrower.
 import { asyncHandler } from "../utils/asynchandlers.js";
 import { uploadToCloudinary } from "../middleware/upload.middleware.js";
 
-export const getMyApplicationController = asyncHandler(async (req: Request, res: Response) => {
+export const getMyApplicationController = asyncHandler(async (req, res) => {
   const userId = req.user?.id;
   const application = await LoanApplication.findOne({ userId });
   const loan = await Loan.findOne({ userId }).sort({ createdAt: -1 });
   return res.json({ application, loan });
 });
 
-export const submitPersonalDetailsController = asyncHandler(async (req: Request, res: Response) => {
+export const submitPersonalDetailsController = asyncHandler(async (req, res) => {
   const userId = requireUserId(req);
   const input = personalDetailsSchema.parse(req.body);
   const bre = runBre({
@@ -54,7 +53,7 @@ export const submitPersonalDetailsController = asyncHandler(async (req: Request,
   return res.json({ message: "Eligibility check passed.", application, bre });
 });
 
-export const uploadSalarySlipController = asyncHandler(async (req: Request, res: Response) => {
+export const uploadSalarySlipController = asyncHandler(async (req, res) => {
   const userId = requireUserId(req);
   if (!req.file) {
     throw new HttpError(400, "Salary slip file is required.");
@@ -73,12 +72,12 @@ export const uploadSalarySlipController = asyncHandler(async (req: Request, res:
   return res.json({ message: "Salary slip uploaded successfully.", application });
 });
 
-export const calculateLoanController = asyncHandler(async (req: Request, res: Response) => {
+export const calculateLoanController = asyncHandler(async (req, res) => {
   const input = loanConfigSchema.parse(req.body);
   return res.json({ calculation: calculateLoan(input.principalAmount, input.tenureDays) });
 });
 
-export const applyLoanController = asyncHandler(async (req: Request, res: Response) => {
+export const applyLoanController = asyncHandler(async (req, res) => {
   const userId = requireUserId(req);
   const input = loanConfigSchema.parse(req.body);
 
@@ -111,7 +110,7 @@ export const applyLoanController = asyncHandler(async (req: Request, res: Respon
   return res.status(201).json({ message: "Loan application submitted successfully.", loan });
 });
 
-function requireUserId(req: Request) {
+function requireUserId(req) {
   if (!req.user?.id) {
     throw new HttpError(401, "Authentication required.");
   }

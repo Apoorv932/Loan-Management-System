@@ -1,8 +1,7 @@
-import type { NextFunction, Request, Response } from "express";
 import { HttpError } from "../utils/httpError.js";
 import { verifyAuthToken } from "../utils/jwt.js";
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+export function requireAuth(req, _res, next) {
   const header = req.headers.authorization;
   const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
 
